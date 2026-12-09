@@ -328,6 +328,7 @@ own definition (`~/.claude/agents/`, ADR-0044); this table summarizes it:
 |---|---|---|
 | Find / read / map code | `Explore` (pass `model: "sonnet"`) | sonnet · default |
 | Mechanical: docs, rename, move, bump, format | `ejecutor-mecanico` | haiku · low |
+| Validate: run only the tests a change needs, tell real failures from flaky ones | `validador` (runs `pruebas.sh`, never edits) | haiku · low |
 | Logic: feat, fix, refactor, tests | `ejecutor` | sonnet · medium |
 | Delicate logic: state with several paths, cross-module changes, recoverable concurrency | `ejecutor` with `effort: "high"` in the call | sonnet · high |
 | Critical core: the task protects a named invariant of auth/security, money, irreversible data or an external contract | `ejecutor-critico` | opus · high |
@@ -392,7 +393,8 @@ real result, and any deviation from the brief.
 
 **The orchestrator** dispatches, then integrates: it reads the summaries and `git diff
 --stat`, opens a file only where a summary is unclear or a deviation needs judgment, runs
-the full suite, and does the closing check (Step 4). A deviation goes back to the brief
+the affected tests (`pruebas.sh`, or the `validador` agent — ADR-0051), and does the closing
+check (Step 4). A deviation goes back to the brief
 first ("the spec moves first"), then to a follow-up task — never patched blind.
 
 `model-orchestrator` (with its `model-router` ±1 adjustment and cost estimate) is still
@@ -495,7 +497,12 @@ Done is proven against the spec, not discovered by a reviewer. Fill the brief's
    the test that covers it. A row with no code and no test is a gap: close it now.
 3. Re-run the **Consumidores** grep against the final diff — new readers appear while you
    code. Each one is "unchanged" or has its scenario.
-4. Full test suite, typecheck and lint green; Tier 2+ invariant tests verified both ways.
+4. Affected tests, typecheck and lint green; Tier 2+ invariant tests verified both ways.
+   Validate only what the change needs (ADR-0051): `pruebas.sh` (affected packages, and in
+   each only the tests that import a changed file); a failure is fixed and only it is re-run
+   (`pruebas.sh --fallidas`), never the whole suite again. A test that fails in the run and
+   passes alone 3 times is flaky: note it, don't re-run the suite for it. The full suite
+   (`pruebas.sh --todo`) runs once, before merging to `main`, and only if CI does not.
 
 5. **Product DoD (ADR-0043)**: if the repo has `docs/definition-of-done.md`, each of its
    rows → its evidence. It adds rows to this check; it never removes one.
