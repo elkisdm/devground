@@ -66,17 +66,18 @@ if (skipped > 0) warn(`${skipped} file(s) already existed (kept your version)`);
 if (written === 0 && skipped > 0) info('Already up to date.');
 
 // The Tier 2-3 execution plan (spec-flow 0.8+, ADR-0040) dispatches these agents;
-// their effort lives in the definition, so they ship with the skill.
+// their effort lives in the definition, so they ship with the skill. The validador runs
+// only the tests a change needs (ADR-0051); its script is installed by devground-orchestration.
 const agentsDst = path.join(baseDir, '.claude', 'agents');
 fs.mkdirSync(agentsDst, { recursive: true });
 let agentsWritten = 0;
-for (const name of ['ejecutor.md', 'ejecutor-mecanico.md', 'ejecutor-critico.md']) {
+for (const name of ['ejecutor.md', 'ejecutor-mecanico.md', 'ejecutor-critico.md', 'validador.md']) {
   const to = path.join(agentsDst, name);
   if (fs.existsSync(to)) continue;
   fs.copyFileSync(path.join(__dirname, 'orchestration', 'agents', name), to);
   agentsWritten++;
 }
-if (agentsWritten > 0) log(`${agentsWritten} executor agent(s) installed in ${agentsDst}`);
+if (agentsWritten > 0) log(`${agentsWritten} agent(s) installed in ${agentsDst}`);
 
 info('Describe a change and the skill takes over: it classifies, enriches and routes it.');
 info('Impact is measured separately by @devground/dev-metrics (spec-flow-impact, orientation).');

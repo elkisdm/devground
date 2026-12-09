@@ -18,6 +18,8 @@ const MAP = [
   ['agents/ejecutor.md',              'orchestration/agents/ejecutor.md'],
   ['agents/ejecutor-mecanico.md',     'orchestration/agents/ejecutor-mecanico.md'],
   ['agents/ejecutor-critico.md',      'orchestration/agents/ejecutor-critico.md'],
+  ['agents/validador.md',             'orchestration/agents/validador.md'],
+  ['scripts/pruebas.sh',              'orchestration/scripts/pruebas.sh'],
   ['scripts/encargar.py',             'orchestration/scripts/encargar.py'],
   ['scripts/delegacion-gate.py',      'orchestration/scripts/delegacion-gate.py'],
   ['scripts/delegacion-medicion.py',  'orchestration/scripts/delegacion-medicion.py'],
