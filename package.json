@@ -22,8 +22,8 @@
     "@devground/husky-config": "workspace:*",
     "@devground/lint-staged-config": "workspace:*",
     "@devground/prettier-config": "workspace:*",
-    "@typescript-eslint/parser": "^8.72.1",
-    "eslint": "^10.14.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.10",
@@ -32,7 +32,8 @@
   "prettier": "@devground/prettier-config",
   "pnpm": {
     "overrides": {
-      "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"
+      "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2",
+      "typescript-eslint@<8.75.0": "^8.75.0"
     }
   }
 }
