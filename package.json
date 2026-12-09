@@ -29,5 +29,10 @@
     "prettier": "^3.9.10",
     "typescript": "^6.0.3"
   },
-  "prettier": "@devground/prettier-config"
+  "prettier": "@devground/prettier-config",
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"
+    }
+  }
 }
