@@ -1,5 +1,12 @@
 # @devground/agents-md
 
+## 2.1.0
+
+### Minor Changes
+
+- adabc74: Las reglas de pruebas con base de datos piden limpiar solo las tablas usadas, dar una base propia a cada proceso que la necesita y medir antes de sumar procesos (ADR-0053). Los `AGENTS.md` existentes no cambian.
+- 36b606e: Las reglas de pruebas piden probar comportamientos en vez de cada función, aplicar TDD según el tipo de cambio y no debilitar pruebas ni umbrales para que una corrida pase. Una prueba que falla y después pasa sola se trata como sospechosa, no como intermitente (ADR-0052). Los `AGENTS.md` existentes no cambian.
+
 ## 2.0.1
 
 ### Patch Changes

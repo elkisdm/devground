@@ -1,5 +1,15 @@
 # @devground/sdd
 
+## 2.2.0
+
+### Minor Changes
+
+- 36b606e: Las reglas de pruebas piden probar comportamientos en vez de cada función, aplicar TDD según el tipo de cambio y no debilitar pruebas ni umbrales para que una corrida pase. Una prueba que falla y después pasa sola se trata como sospechosa, no como intermitente (ADR-0052). Los `AGENTS.md` existentes no cambian.
+
+### Patch Changes
+
+- 5a48c26: `pruebas.sh` nombra los paquetes afectados donde no corrió ninguna prueba en vez de decir «Todo verde». El brief de spec-flow y el aviso del hook `pre-push` dejan de pedir pruebas solo para alcanzar el porcentaje de cobertura (ADR-0052).
+
 ## 2.1.1
 
 ### Patch Changes
