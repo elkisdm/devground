@@ -75,3 +75,24 @@ Al integrar, `sync-orchestration.mjs` copia desde `~/.claude` hacia el repo: hay
 
 - Reglas de pruebas, criterio de intermitentes y ADR-0052.
 - Corregir proyectos existentes; pisos y CI de otros repos.
+
+## Hallazgos durante la implementación
+
+- Si `turbo ls --affected` fallaba, `pruebas.sh` no corría nada y decía «Todo verde». Ahora lo informa y
+  sale con error.
+- `--fallidas` solo repite una parte: cuando pasa, dice que pasan los archivos que habían fallado y que
+  el resto no se volvió a correr, en vez de «Todo verde».
+- El README de `husky-config` repetía que el CI exige la cobertura.
+
+## Chequeo de cierre
+
+| Escenario          | Prueba                                                                | Falla sin el arreglo                          |
+| ------------------ | --------------------------------------------------------------------- | --------------------------------------------- |
+| E1–E4              | `packages/cli/src/installers/vitest-ratchet.test.ts` (ejecuta Vitest) | sí, con `TypeError`                           |
+| Literales = preset | mismo archivo, primer caso                                            | sí                                            |
+| E5–E7              | `packages/sdd/orchestration/test/pruebas.test.py`                     | sí                                            |
+| E8                 | `packages/husky-config/hooks.test.mjs`                                | sí                                            |
+| E9                 | `packages/sdd/orchestration/test/setup-orchestration.test.py`         | sí (copia); conservar la propia ya se cumplía |
+
+Typecheck, build, lint, pruebas y cobertura en verde en local. `machine.test.ts` superó su límite de 5 s
+por la carga de la máquina; en `main` falla igual y con 60 s de margen pasa.
