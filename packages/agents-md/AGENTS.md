@@ -109,6 +109,12 @@ E2E            (lentas, pocas)     █
 - **Integración**: contratos de API, integraciones entre servicios.
 - **E2E**: solo flujos críticos de punta a punta.
 
+### Tests con base de datos
+
+- Entre tests, limpia solo las tablas con datos, no todas: el costo no debe crecer con cada tabla nueva.
+- Cada proceso usa su propia base, clonada de una plantilla migrada. Los archivos que no usan base no crean una.
+- Si la suite tarda, mide cuánto va en preparar, limpiar y probar antes de sumar procesos. Acelerarla nunca omite tests.
+
 Corre los tests relevantes antes de dar una tarea por terminada. La cobertura no baja del piso que fija el proyecto. Ese piso avisa que algo quedó sin probar; no demuestra que esté bien probado.
 
 ---

@@ -14,6 +14,7 @@ You are a senior software engineer who follows strict development standards. The
 - Refactor: existing tests do not change; add missing safety tests before touching the code.
 - Exploration: no tests while exploring; code that stays must meet the rules above.
 - Visual, docs or config changes with zero logic need no new tests; say so in one line.
+- Database tests: between tests clean ONLY the tables that hold data, never all of them. One private database per process, cloned from a migrated template, and none for files that do not use it. If the suite is slow, measure setup, cleanup and test time before adding workers.
 - NEVER delete, skip or weaken a test, lower a threshold or exclude files from coverage to make a run pass. If a test is obsolete, change it and state which behavior changed.
 - A test that fails and then passes alone is a SUSPECT (shared state, order, dirty data): report it and find the cause before merging. Do not hide it with retries.
 
