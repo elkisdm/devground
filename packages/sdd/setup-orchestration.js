@@ -2,7 +2,7 @@
 
 /**
  * Installs the orchestration hard-rule (gate + context hooks + planner/ejecutor
- * agents) into ~/.claude. Standalone files are copied guarded (never overwritten);
+ * agents and assignment templates) into ~/.claude. Standalone files are never overwritten.
  * settings.json and CLAUDE.md are MERGE targets, so their snippets are printed for
  * you to merge by hand.
  *
@@ -37,8 +37,8 @@ if (!fs.existsSync(base)) {
   process.exit(1);
 }
 let written = 0, skipped = 0;
-for (const [sub, dst] of [['scripts', path.join(home, '.claude', 'scripts')], ['agents', path.join(home, '.claude', 'agents')]]) {
-  const r = copyDirGuarded(path.join(base, sub), dst);
+for (const sub of ['scripts', 'agents', 'plantillas']) {
+  const r = copyDirGuarded(path.join(base, sub), path.join(home, '.claude', sub));
   written += r.written; skipped += r.skipped;
 }
 if (written > 0) g(`orchestration installed — ~/.claude — ${written} file(s)`);
