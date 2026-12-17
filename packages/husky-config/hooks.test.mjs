@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, symlinkSync, realpathSync } from 'node:fs';
+import {
+  readFileSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  existsSync,
+  symlinkSync,
+  realpathSync,
+} from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -57,7 +65,11 @@ function runSetup(dir) {
 }
 
 test('main() respeta un "prepare" y un .husky/pre-commit propios', () => {
-  const dir = makeProject({ name: 'x', version: '1.0.0', scripts: { prepare: 'node custom-prepare.js' } });
+  const dir = makeProject({
+    name: 'x',
+    version: '1.0.0',
+    scripts: { prepare: 'node custom-prepare.js' },
+  });
   mkdirSync(join(dir, '.husky'));
   writeFileSync(join(dir, '.husky', 'pre-commit'), 'echo MI HOOK\n');
 
@@ -81,7 +93,10 @@ test('main() en un proyecto nuevo agrega "prepare" e instala los tres hooks real
   assert.match(readFileSync(join(dir, '.husky', 'pre-commit'), 'utf8'), /lint-staged/);
   assert.match(readFileSync(join(dir, '.husky', 'commit-msg'), 'utf8'), /commitlint/);
   assert.ok(existsSync(join(dir, '.husky', 'pre-push')));
-  assert.equal(execFileSync('git', ['config', 'core.hooksPath'], { cwd: dir, encoding: 'utf8' }).trim(), '.husky/_');
+  assert.equal(
+    execFileSync('git', ['config', 'core.hooksPath'], { cwd: dir, encoding: 'utf8' }).trim(),
+    '.husky/_',
+  );
 });
 
 test('main() en una segunda pasada no reporta escrituras (sin ✓) para que la CLI diga "skipped"', () => {
@@ -157,6 +172,10 @@ test('pre-push: cobertura bajo umbral avisa qué pedirle al agente y NO bloquea'
   const { code, out } = runHook('pre-push.sh', bin, [], dir);
   assert.equal(code, 0);
   assert.match(out, /Pídele a tu agente: .*sin bajar los umbrales/);
+  assert.match(
+    out,
+    /Agrega pruebas si quedó un comportamiento sin probar, no para subir el porcentaje/,
+  );
   assert.match(out, /test:coverage falló/);
   assert.doesNotMatch(out, /CI SÍ lo va a rechazar/);
   assert.doesNotMatch(out, /NO alcanza el umbral/);
