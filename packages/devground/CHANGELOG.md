@@ -1,5 +1,14 @@
 # @devground/devground
 
+## 3.0.6
+
+### Patch Changes
+
+- Updated dependencies [9c8906c]
+  - devground-init@2.1.0
+  - @devground/husky-config@2.1.1
+  - @devground/eslint-config@2.0.1
+
 ## 3.0.5
 
 ### Patch Changes
