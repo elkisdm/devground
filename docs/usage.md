@@ -65,18 +65,18 @@ La deteccion determina que preset de ESLint y TSConfig usar automaticamente. Ast
 
 El `AGENTS.md` que genera devground contiene **10 reglas** de desarrollo probadas en produccion:
 
-| #   | Regla                                   | Resumen                                                                                                                             |
-| --- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **TDD estricto**                        | Ciclo obligatorio Red (test que falla) → Green (implementacion minima) → Refactor. Ninguna feature se considera completa sin tests. |
-| 2   | **Commits convencionales + atomicos**   | Prefijos estandar (`feat:`, `fix:`, `test:`, etc.). Cada commit = una idea completa. Facilita reviews, `git bisect` y rollbacks.    |
-| 3   | **Documentacion continua**              | Comentarios en codigo, JSDoc en funciones publicas, mensajes de commit descriptivos, docs/ para features complejas.                 |
-| 4   | **Piramide de testing**                 | Muchos unit tests rapidos en la base, pocos E2E lentos en la punta. Mantener el equilibrio.                                         |
-| 5   | **Zero dead code**                      | Borrar, nunca comentar. Confiar en `git log` para recuperar. Sin archivos, funciones, variables o imports sin usar.                 |
-| 6   | **Error handling consistente**          | Try-catch en API routes, errores descriptivos en servicios, nunca silenciar errores sin documentar por que.                         |
-| 7   | **ADR (Architecture Decision Records)** | Documentar el **por que** de cada decision arquitectonica en `docs/ADR/`. Context → Decision → Consequences → Alternatives.         |
-| 8   | **READMEs en directorios complejos**    | `README.md` en carpetas con logica no obvia para facilitar onboarding.                                                              |
-| 9   | **Tokens semanticos en UI**             | Nunca hardcodear colores. Usar tokens como `bg-card`, `text-foreground`, `border-border`. Siempre dark mode compatible.             |
-| 10  | **Helper `cn()` obligatorio**           | Usar `cn()` (clsx + tailwind-merge) para combinar clases CSS. Sin concatenacion fragil de strings.                                  |
+| #   | Regla                                   | Resumen                                                                                                                                                                          |
+| --- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Probar comportamiento**               | Cada comportamiento nuevo o cambiado lleva su test; primero el test en arreglos, contratos nuevos y rutas criticas ([ADR-0052](adr/0052-probar-comportamiento-no-funciones.md)). |
+| 2   | **Commits convencionales + atomicos**   | Prefijos estandar (`feat:`, `fix:`, `test:`, etc.). Cada commit = una idea completa. Facilita reviews, `git bisect` y rollbacks.                                                 |
+| 3   | **Documentacion continua**              | Comentarios en codigo, JSDoc en funciones publicas, mensajes de commit descriptivos, docs/ para features complejas.                                                              |
+| 4   | **Piramide de testing**                 | Muchos unit tests rapidos en la base, pocos E2E lentos en la punta. Mantener el equilibrio.                                                                                      |
+| 5   | **Zero dead code**                      | Borrar, nunca comentar. Confiar en `git log` para recuperar. Sin archivos, funciones, variables o imports sin usar.                                                              |
+| 6   | **Error handling consistente**          | Try-catch en API routes, errores descriptivos en servicios, nunca silenciar errores sin documentar por que.                                                                      |
+| 7   | **ADR (Architecture Decision Records)** | Documentar el **por que** de cada decision arquitectonica en `docs/ADR/`. Context → Decision → Consequences → Alternatives.                                                      |
+| 8   | **READMEs en directorios complejos**    | `README.md` en carpetas con logica no obvia para facilitar onboarding.                                                                                                           |
+| 9   | **Tokens semanticos en UI**             | Nunca hardcodear colores. Usar tokens como `bg-card`, `text-foreground`, `border-border`. Siempre dark mode compatible.                                                          |
+| 10  | **Helper `cn()` obligatorio**           | Usar `cn()` (clsx + tailwind-merge) para combinar clases CSS. Sin concatenacion fragil de strings.                                                                               |
 
 ### Estandares de seguridad y calidad (ADR 0007–0012)
 

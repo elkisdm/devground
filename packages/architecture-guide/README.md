@@ -14,7 +14,7 @@ knowledge/
 ├── CASE-STUDY-devground.md
 └── adr/
     ├── README.md
-    └── 0001..0011-*.md       # 11 ADR templates derivados de fuentes externas
+    └── 0001..0012-*.md       # 12 ADR templates
 ```
 
 Contenido sintetizado a partir de transcripciones de YouTube sobre bases de datos, patrones arquitectónicos y diseño de sistemas escalables. Convertido en documentación accionable + ADRs en formato Michael Nygard.
@@ -45,6 +45,7 @@ npx devground-adr new "Use Postgres for transactional data"
 ```
 
 El comando:
+
 1. Detecta el siguiente número disponible en `docs/adr/`.
 2. Slugifica el título (sin acentos, sin espacios).
 3. Crea el archivo con el template de Michael Nygard pre-poblado.

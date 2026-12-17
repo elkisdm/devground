@@ -212,7 +212,7 @@ the plan; a spec without them is a wish.
 
 ### Tests                          (REQUIRED from Tier 1 up)
 - `path/to/file.test.ts` — <what it asserts, mapped to an acceptance criterion>
-- <every new function/route gets at least one test: happy path + the key error/edge case>
+- <every new or changed behavior gets a test: happy path + the error/edge case that matters, through the interface its consumer uses>
 - <Tier 2+: one test per Given/When/Then scenario>
 - <if the project measures coverage: note impact — never drops; money/leads/auth routes meet the fixed threshold (ADR-0012)>
 - <if no tests apply (docs/chore/style, no executable logic): say so with the reason, one line>
@@ -328,7 +328,7 @@ own definition (`~/.claude/agents/`, ADR-0044); this table summarizes it:
 |---|---|---|
 | Find / read / map code | `Explore` (pass `model: "sonnet"`) | sonnet · default |
 | Mechanical: docs, rename, move, bump, format | `ejecutor-mecanico` | haiku · low |
-| Validate: run only the tests a change needs, tell real failures from flaky ones | `validador` (runs `pruebas.sh`, never edits) | haiku · low |
+| Validate: run only the tests a change needs, tell real failures from suspect ones | `validador` (runs `pruebas.sh`, never edits) | haiku · low |
 | Logic: feat, fix, refactor, tests | `ejecutor` | sonnet · medium |
 | Delicate logic: state with several paths, cross-module changes, recoverable concurrency | `ejecutor` with `effort: "high"` in the call | sonnet · high |
 | Critical core: the task protects a named invariant of auth/security, money, irreversible data or an external contract | `ejecutor-critico` | opus · high |
@@ -456,9 +456,18 @@ proportionality principle from Step 2 applied to the finish line, not just the s
 
 - **Tier 0**: no test ceremony. This preserves Tier 0's "no artifacts" promise — a
   sanity check that the change does what it says is enough.
-- **Tier 1+**: every piece of NEW code (routes and functions) ships with a test that
-  exercises its behavior, including the obvious error/edge case. "Done" is not "it
-  compiles and runs" — it's "it runs, and a test proves it."
+- **Tier 1+**: every new or changed BEHAVIOR ships with a test, including the error/edge
+  case that matters, through the interface its consumer uses (ADR-0052). An internal
+  function is covered through that behavior; it gets its own test only when it has rules
+  you cannot reach well from outside. "Done" is not "it compiles and runs" — it's "it
+  runs, and a test proves it."
+- **Test first, by type of change**: a fix starts with the test that reproduces it; new
+  behavior starts with its contract test; money/leads/auth and invariants always do. A
+  refactor leaves existing tests unchanged and adds missing ones before touching the code.
+  An exploration needs none until its code stays.
+- **Test integrity**: never delete, skip or weaken a test, lower a threshold or exclude
+  files to make a run pass, and never write tests just to raise the percentage. An obsolete
+  test is changed, stating which behavior changed.
 - **Tier 2+**: each Given/When/Then scenario in the spec maps 1:1 to a test case. If a
   scenario has no corresponding test, the spec isn't actually verified yet.
 - **Tier 2+, verified both ways**: a test that protects an invariant or a guard counts only
@@ -469,7 +478,7 @@ proportionality principle from Step 2 applied to the finish line, not just the s
 - **Fakes carry a contract**: a fake that ignores its arguments (an `eq()` that returns the
   same rows whatever it is asked) does not test a filter or a security guard. If the real
   dependency selects, the fake must select.
-- **Where the project measures coverage**: it never drops. On projects using
+- **Where the project measures coverage**: it never drops below its floor. On projects using
   devground's vitest standard, `test:coverage` stays green — critical paths (money,
   leads, auth — ADR-0012) meet the fixed threshold, and the global floor only moves up
   (ADR-0025).
@@ -501,7 +510,9 @@ Done is proven against the spec, not discovered by a reviewer. Fill the brief's
    Validate only what the change needs (ADR-0051): `pruebas.sh` (affected packages, and in
    each only the tests that import a changed file); a failure is fixed and only it is re-run
    (`pruebas.sh --fallidas`), never the whole suite again. A test that fails in the run and
-   passes alone 3 times is flaky: note it, don't re-run the suite for it. The full suite
+   then passes alone is a SUSPECT, not flaky: passing alone is what a test with shared state
+   does (ADR-0052). Report it with its error, don't re-run the suite for it, and find the
+   cause or record an owner before merging; on money/leads/auth it blocks the merge. The full suite
    (`pruebas.sh --todo`) runs once, before merging to `main`, and only if CI does not.
 
 5. **Product DoD (ADR-0043)**: if the repo has `docs/definition-of-done.md`, each of its
