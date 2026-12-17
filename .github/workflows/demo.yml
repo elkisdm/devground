@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Render GIF with VHS
-        uses: charmbracelet/vhs-action@v2
+        uses: charmbracelet/vhs-action@v3
         with:
           path: demo/devground.tape
 
