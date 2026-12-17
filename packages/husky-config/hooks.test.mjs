@@ -105,13 +105,13 @@ function stubBin(scripts) {
   return bin;
 }
 
-function runHook(hook, bin, args = [], cwd = here) {
+function runHook(hook, bin, args = [], cwd = here, extraEnv = {}) {
   try {
     const out = execFileSync('sh', [join(here, 'hooks', hook), ...args], {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: process.env.HOME ?? '' },
+      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: process.env.HOME ?? '', ...extraEnv },
     });
     return { code: 0, out };
   } catch (err) {
@@ -157,4 +157,17 @@ test('pre-push: cobertura bajo umbral avisa qué pedirle al agente y NO bloquea'
   const { code, out } = runHook('pre-push.sh', bin, [], dir);
   assert.equal(code, 0);
   assert.match(out, /Pídele a tu agente: .*sin bajar los umbrales/);
+  assert.match(out, /test:coverage falló/);
+  assert.doesNotMatch(out, /CI SÍ lo va a rechazar/);
+  assert.doesNotMatch(out, /NO alcanza el umbral/);
+});
+
+test('pre-push: con SKIP_COVERAGE=1 omite la comprobación, sale 0 y no menciona el CI', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hook-push-skip-'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: { 'test:coverage': 'x' } }));
+  const bin = stubBin({ npm: 'exit 1' });
+  const { code, out } = runHook('pre-push.sh', bin, [], dir, { SKIP_COVERAGE: '1' });
+  assert.equal(code, 0);
+  assert.match(out, /OMITIDA/);
+  assert.doesNotMatch(out, /CI/);
 });

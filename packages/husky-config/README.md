@@ -26,7 +26,7 @@ Esto:
      `@devground/commitlint-config` (ADR-0005). Si commitlint no está
      disponible, avisa y deja pasar.
    - **`pre-push`**: si existe el script `test:coverage`, lo corre y avisa si
-     la cobertura cae bajo el umbral. Nunca bloquea; CI sí lo exige.
+     `test:coverage` falla. Nunca bloquea; para exigirlo, corre `test:coverage` en tu CI.
      `SKIP_COVERAGE=1 git push` lo omite.
 3. Agrega `"prepare": "husky"` a tu `package.json` si no hay uno.
 
