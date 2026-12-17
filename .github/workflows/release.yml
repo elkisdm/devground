@@ -29,7 +29,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      # OIDC: necesario para que npm genere provenance (provenance=true en .npmrc).
+      # OIDC: npm autentica la publicación (trusted publishing) y genera provenance.
+      # Cada paquete autoriza este archivo, release.yml, en npmjs.com. No se usa
+      # NPM_TOKEN: si existe, changesets/action lo prefiere y vence a los 90 días.
       id-token: write
 
     steps:
@@ -72,4 +74,3 @@ jobs:
           title: 'chore(release): version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
