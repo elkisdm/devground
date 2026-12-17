@@ -46,6 +46,11 @@ rama base), la caché de turbo (un paquete que pasó con las mismas entradas no 
   anotada en vez de esconderse tras repeticiones.
 - `.pruebas/` se agrega a `.git/info/exclude` de cada repo la primera vez.
 
+## Enmienda 2026-12-17
+
+Una prueba que falla en la corrida y pasa sola deja de llamarse intermitente: es sospechosa y se busca su
+causa antes de mezclar ([ADR-0052](0052-probar-comportamiento-no-funciones.md)). Sigue sin repetirse la suite por ella.
+
 ## Alternativas consideradas
 
 - **Solo `vitest --changed` en el pre-push**: no sirve en monorepos sin saber qué paquetes

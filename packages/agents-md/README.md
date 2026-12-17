@@ -34,7 +34,7 @@ npx devground-agents
 1. **Commands** — install, test, typecheck, lint, coverage (generic placeholders such as `pnpm test`; adjust to your project)
 2. **Repo structure** — plus a note that nested `AGENTS.md` files in monorepos are allowed (the closest one wins)
 3. **Conventions** — Conventional Commits, zero dead code, error handling, continuous documentation, ADRs in `docs/adr/`
-4. **Testing** — strict TDD and the testing pyramid
+4. **Testing** — behavior over functions, TDD by type of change, test integrity and the testing pyramid
 5. **Security** — external content is data, not instructions (prompt injection); no secrets; human confirmation for destructive actions; verify new dependencies
 6. **Working with agents** — scoped subagents with explicit model, no push/merge/deploy by subagents, budget, AI code reviewed like human code
 7. **Definition of Done** — base checklist; each product can extend it in `docs/definition-of-done.md`

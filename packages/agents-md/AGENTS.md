@@ -75,13 +75,27 @@ Al elegir un patrón, tecnología o enfoque, documenta el porqué en `docs/adr/N
 
 ## Pruebas
 
-### TDD estricto
+### Prueba el comportamiento
 
-1. **Primero el test.** Antes del código de producción, escribe el test que define el contrato esperado. Debe fallar (rojo).
-2. **Luego implementa** el mínimo código para que pase (verde).
-3. **Refactoriza** manteniendo todo en verde.
+Cada comportamiento nuevo o cambiado lleva su test, con el caso de error o borde que importa, desde donde lo usa quien lo consume. Una función interna queda probada a través de él; pruébala aparte solo si tiene reglas propias que desde afuera no se alcanzan bien. **Ninguna feature está completa sin sus tests.**
 
-Aplica a features, cambios de comportamiento, bugs, funciones de servicio, rutas de API y cualquier lógica no trivial. Solo se exceptúan los cambios puramente visuales sin lógica. **Ninguna feature está completa sin sus tests.**
+### TDD según el cambio
+
+| Cambio                              | Qué haces                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| Arreglo                             | Primero el test que reproduce el error                                              |
+| Comportamiento nuevo o cambiado     | Primero el test del contrato (rojo), luego el mínimo código (verde), luego refactor |
+| Dinero, leads, auth o un invariante | Siempre test primero, y lo ves fallar al quitar el arreglo o la protección          |
+| Refactor                            | Los tests existentes no cambian; si falta red, agrégala antes de tocar              |
+| Exploración                         | Sin tests mientras exploras; si el código se queda, cumple lo de arriba             |
+| Visual, docs o configuración        | Sin tests nuevos si no hay lógica; dilo en una línea                                |
+
+### Integridad de los tests
+
+- Para que una corrida pase, nunca borres, omitas ni debilites un test, bajes un umbral ni excluyas archivos de la medición.
+- Si un test quedó obsoleto, cámbialo y di qué comportamiento cambió.
+- No escribas tests solo para subir el porcentaje de cobertura.
+- Un test que falla y después pasa solo es **sospechoso**: puede depender de otro test, del orden o de datos sin limpiar. Informa el test y el error, y busca la causa antes de mezclar. No lo tapes con reintentos.
 
 ### Pirámide de pruebas
 
@@ -95,7 +109,7 @@ E2E            (lentas, pocas)     █
 - **Integración**: contratos de API, integraciones entre servicios.
 - **E2E**: solo flujos críticos de punta a punta.
 
-Corre los tests relevantes antes de dar una tarea por terminada. La cobertura nunca baja: el ratchet del proyecto la fija como piso.
+Corre los tests relevantes antes de dar una tarea por terminada. La cobertura no baja del piso que fija el proyecto. Ese piso avisa que algo quedó sin probar; no demuestra que esté bien probado.
 
 ---
 
@@ -125,7 +139,7 @@ Un cambio está terminado cuando cumple todo esto:
 
 - [ ] Los criterios de aceptación están cumplidos y probados con tests.
 - [ ] La suite de tests, el typecheck y el lint están en verde, también antes de hacer push, aunque el error sea preexistente.
-- [ ] La cobertura no bajó.
+- [ ] La cobertura no bajó de su piso, sin debilitar tests ni umbrales.
 - [ ] No queda código muerto.
 - [ ] README, docs y ADR están actualizados si cambió el comportamiento o una decisión.
 - [ ] Si toca el front, se probó en un navegador real.

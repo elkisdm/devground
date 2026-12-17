@@ -207,6 +207,6 @@ Si solo tienes 30 minutos:
 1. Este documento (`BEST-PRACTICES.md`).
 2. [ADR-0001](adr/0001-elegir-tipo-de-base-de-datos.md) y [ADR-0004](adr/0004-monolito-vs-microservicios.md).
 
-Si tienes 2 horas: 3. Los 3 documentos de síntesis (01, 02, 03). 4. Los 11 ADRs.
+Si tienes 2 horas: 3. Los 3 documentos de síntesis (01, 02, 03). 4. Los 12 ADRs.
 
 Si tienes 1 día: 5. Las 3 transcripciones originales en la raíz. 6. _"Designing Data-Intensive Applications"_ (Kleppmann) — el libro de referencia que cubre los 3 temas con profundidad.

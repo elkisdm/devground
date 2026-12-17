@@ -26,7 +26,7 @@
 </div>
 
 > **18 paquetes npm. Un solo comando.**
-> devground empaqueta los estandares de desarrollo (TDD, linting, formateo, commits convencionales, git hooks, reglas para agentes de IA, knowledge base de arquitectura y metricas) en paquetes npm reutilizables.
+> devground empaqueta los estandares de desarrollo (pruebas, linting, formateo, commits convencionales, git hooks, reglas para agentes de IA, knowledge base de arquitectura y metricas) en paquetes npm reutilizables.
 > **Para quien:** equipos que arrancan proyectos Node / TypeScript / Next.js y no quieren reconfigurar las mismas herramientas en cada repo.
 
 ---
@@ -63,7 +63,7 @@ npx devground-init
 + .github/copilot-instructions.md → AGENTS.md
 + .gemini/styleguide.md → AGENTS.md
 + .codex/config.toml             ← Codex (lee AGENTS.md nativo, sin symlink)
-+ knowledge/                     ← guias + 11 ADRs de arquitectura
++ knowledge/                     ← guias + 12 ADRs de arquitectura
 + .claude/skills/ui-conventions/ ← convenciones UI (solo React/Next)
 ~ package.json                   ← prettier, prepare script
 ```
@@ -143,7 +143,7 @@ Sigue en incubacion lo que no es paquete npm:
 |                                                           | Que es                                                                                                                                                                                                                                                                                                                                                                                | Estado                                           |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | 🔬 [`@devground/deepcheck`](packages/deepcheck#readme)    | Verificacion profunda **multi-agente** (QA · Validacion · Auditoria) que audita un flujo en paralelo por dimensiones, confirma cada hallazgo de forma **adversarial** (refutadores con lentes distintas) y **destila una skill de auditoria** que se vuelve mas afilada en cada corrida. No es un linter: razona sobre el flujo y acumula conocimiento para no re-descubrir lo mismo. | **Graduado** (ADR-0032) — interno, no se publica |
-| 🧭 [skill `cimientos`](.claude/skills/cimientos/SKILL.md) | Flujo **guiado** de decisiones de arquitectura para proyectos nuevos: entrevista fase por fase, razona con la knowledge base (ADRs 0001–0011) y escribe las decisiones como ADRs (status Propuesto) + un `DECISIONS.md`. Garantiza bases solidas sin sobre-ingenieria.                                                                                                                | Skill del repo (Claude Code)                     |
+| 🧭 [skill `cimientos`](.claude/skills/cimientos/SKILL.md) | Flujo **guiado** de decisiones de arquitectura para proyectos nuevos: entrevista fase por fase, razona con la knowledge base (ADRs 0001–0012) y escribe las decisiones como ADRs (status Propuesto) + un `DECISIONS.md`. Garantiza bases solidas sin sobre-ingenieria.                                                                                                                | Skill del repo (Claude Code)                     |
 
 > deepcheck nacio **auditando el propio CLI de devground** y cazo bugs reales que hoy estan corregidos (ver el changeset de `devground-init`). Su [README](packages/deepcheck#readme) detalla los 3 roles ortogonales y el ciclo de aprendizaje.
 
@@ -173,7 +173,7 @@ devground/
 ├── .github/workflows/      # CI (Node + Swift) + Release automatico (merge a main)
 ├── knowledge/              # Knowledge base de arquitectura (fuente)
 │   ├── sources/            # Transcripciones originales (bd, patrones, sistemas)
-│   └── adr/                # 11 ADRs derivados
+│   └── adr/                # 12 ADRs derivados
 ├── docs/                   # Documentacion del README: usage, faq, glossary, conceptos, codemap
 │   └── adr/                # ADRs propios del proyecto devground
 ├── demo/                   # Tape VHS + GIF de demostracion del CLI
