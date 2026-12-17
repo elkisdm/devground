@@ -20,7 +20,7 @@ if node -e "process.exit(((require('./package.json').scripts)||{})['test:coverag
     echo "  ! test:coverage falló (ADR-0022). Revisa arriba si fue una prueba, el entorno, la configuración o el umbral."
     echo "    Esto NO bloquea el push. Si tu CI corre test:coverage, también fallará ahí."
     echo "    Para omitir este aviso: 'SKIP_COVERAGE=1 git push'."
-    echo "    Pídele a tu agente: \"Agrega pruebas para el código nuevo hasta que pase test:coverage, sin bajar los umbrales\"."
+    echo "    Pídele a tu agente: \"Revisa por qué falla test:coverage y arréglalo sin bajar los umbrales. Agrega pruebas si quedó un comportamiento sin probar, no para subir el porcentaje\"."
     echo ""
   fi
 fi

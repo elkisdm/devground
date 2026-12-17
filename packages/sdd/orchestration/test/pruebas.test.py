@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Contrato de pruebas.sh (E5–E7) con un repo aislado y pnpm simulado."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -15,8 +16,11 @@ import json, os, sys
 from pathlib import Path
 
 caso = os.environ["CASO"]
+# «cero:b»: el paquete b no ejecuta pruebas y los demás pasan.
+if caso.startswith("cero:"):
+    caso = "cero" if Path.cwd().name == caso[5:] else "ok"
 if sys.argv[1:4] == ["exec", "turbo", "ls"]:
-    print(json.dumps({"packages": {"items": [{"path": "."}]}}))
+    print(json.dumps({"packages": {"items": [{"path": p} for p in os.environ.get("PAQUETES", ".").split()]}}))
     sys.exit(caso == "error_ls")
 if sys.argv[1:4] == ["exec", "turbo", "run"]:
     sys.exit(caso == "error")
@@ -122,6 +126,29 @@ class Pruebas(unittest.TestCase):
                 self.assertIn("no es evidencia", salida)
                 self.assertNotIn("Todo verde", salida)
                 self.assertIn("No hay fallidas", self.correr("ok", "--fallidas"))
+
+    def paquetes(self, **scripts):
+        self.turbo.write_text("{}")
+        for nombre, script in scripts.items():
+            (self.repo / nombre).mkdir()
+            (self.repo / nombre / "package.json").write_text(json.dumps({"scripts": script}))
+            (self.repo / nombre / "uno.js").write_text("")
+        self.env["PAQUETES"] = " ".join(scripts)
+
+    def test_nombra_el_paquete_donde_no_corrio_ninguna_prueba(self):
+        self.paquetes(a={"test": "vitest"}, b={"test": "vitest"}, c={})
+        for args in ([], ["--paquetes"], ["a/uno.js", "b/uno.js", "c/uno.js"]):
+            with self.subTest(args=args):
+                salida = self.correr("cero:b", *args)
+                self.assertIn("0 archivo(s) de prueba fallando en lo que corrió", salida)
+                self.assertIn("Sin pruebas ejecutadas en 2 paquete(s): b, c (no tiene script test).", salida)
+                self.assertNotIn("Todo verde", salida)
+
+    def test_todo_verde_si_corrieron_pruebas_en_todos_los_paquetes(self):
+        self.paquetes(a={"test": "vitest"}, b={"test": "vitest"})
+        salida = self.correr("ok", "--paquetes")
+        self.assertIn("Todo verde", salida)
+        self.assertNotIn("Sin pruebas ejecutadas", salida)
 
     def test_error_aunque_el_reporte_solo_tenga_exitos(self):
         self.assertIn("falló sin detalle", self.correr("error", codigo=1))

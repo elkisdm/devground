@@ -214,7 +214,7 @@ the plan; a spec without them is a wish.
 - `path/to/file.test.ts` — <what it asserts, mapped to an acceptance criterion>
 - <every new or changed behavior gets a test: happy path + the error/edge case that matters, through the interface its consumer uses>
 - <Tier 2+: one test per Given/When/Then scenario>
-- <if the project measures coverage: note impact — never drops; money/leads/auth routes meet the fixed threshold (ADR-0012)>
+- <if the project measures coverage: note impact — never drops below its floor, and no tests just to raise it; money/leads/auth routes meet the fixed threshold (ADR-0012)>
 - <if no tests apply (docs/chore/style, no executable logic): say so with the reason, one line>
 
 ### Pre-mortem                     (Tier 1: Consumidores + Fallas · Tier 2+: all nine rows — see references/premortem-and-review-loop.md)
