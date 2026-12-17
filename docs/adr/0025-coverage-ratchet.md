@@ -21,7 +21,7 @@ Adoptar un **ratchet de cobertura**: un piso global que solo puede subir, más e
 
 2. **Piso global (ratchet, por-repo)** — el installer `vitest` del CLI escribe un `vitest.config.mjs` con `defineConfig({ ...base, ... })` que hereda el preset por spread e inyecta `thresholds: { ...CRITICAL_THRESHOLDS, autoUpdate: true, lines/functions/branches/statements: 0 }`. `autoUpdate` reescribe esos números a la cobertura real cuando la supera, y **nunca los baja**. Arrancan en 0 para sembrarse con la cobertura actual sin romper repos con poca cobertura hoy; de ahí, monótono hacia arriba. Vive en el repo del consumidor (committeado) porque autoUpdate solo puede reescribir el archivo de config que Vitest carga, no el preset en `node_modules`.
 
-   **Por qué `defineConfig` + spread y NO `mergeConfig`:** verificado en dogfooding — `autoUpdate` hace una transformación *estática* del archivo de config y falla con `"configuration file is too complex"` cuando el config está envuelto en `mergeConfig(base, …)`. El spread mantiene el config plano (los literales numéricos son reescribibles) y a la vez hereda reporters/include/exclude + rutas críticas del preset. Es la diferencia entre que el ratchet ratchetee o quede muerto.
+   **Por qué `defineConfig` + spread y NO `mergeConfig`:** verificado en dogfooding — `autoUpdate` hace una transformación _estática_ del archivo de config y falla con `"configuration file is too complex"` cuando el config está envuelto en `mergeConfig(base, …)`. El spread mantiene el config plano (los literales numéricos son reescribibles) y a la vez hereda reporters/include/exclude + rutas críticas del preset. Es la diferencia entre que el ratchet ratchetee o quede muerto.
 
 3. **Enforcement** — gate **duro en CI** (`pnpm -r test:coverage`, bloqueante; salta paquetes sin el script). Hook **suave** `pre-push` (ADR-0025, en `@devground/husky-config`): corre coverage y avisa si no alcanza, pero **nunca bloquea** (`SKIP_COVERAGE=1` para omitir). El patrón de degradación es el mismo que gitleaks en pre-commit ([ADR-0008](0008-higiene-de-secretos.md)): la garantía dura la da CI, el local solo avisa.
 
@@ -30,13 +30,15 @@ Los umbrales solo se exigen bajo `--coverage`; un `vitest run` normal (`pnpm -r 
 ## Consecuencias
 
 **Positivas**
+
 - La cobertura se vuelve **monótona**: técnicamente imposible que un repo adoptante retroceda. "Amplíar siempre" pasa de intención a invariante.
 - Reconcilia el pedido con ADR-0012: profundidad fija en lo crítico + piso que sube por mérito real, sin mandar un % global arbitrario que incentive relleno.
 - Cero fricción al inicio (piso 0 se auto-siembra) y cero fricción diaria (hook no bloquea).
 
 **Negativas / Trade-offs**
+
 - `autoUpdate` reescribe el `vitest.config.mjs` cuando sube la cobertura → aparece en el diff. Es deliberado: el ratchet es visible y committeado, no mágico.
-- El ratchet global no distingue código trivial de valioso; su valor real está en el suelo anti-regresión, no en el número. El umbral crítico es el que garantiza cobertura *donde importa*.
+- El ratchet global no distingue código trivial de valioso; su valor real está en el suelo anti-regresión, no en el número. El umbral crítico es el que garantiza cobertura _donde importa_.
 - El gate de CI de devground es no-op hasta que cada paquete define `test:coverage`; se adopta por-paquete, no de golpe.
 
 ## Alternativas consideradas
@@ -52,3 +54,11 @@ Los umbrales solo se exigen bajo `--coverage`; un `vitest run` normal (`pnpm -r 
 - [ADR-0008 — Higiene de secretos](0008-higiene-de-secretos.md) (patrón de degradación explícita CI-duro / local-suave).
 - Punto ciego de origen: telemetría de desarrollo jun-jul 2026 — commits de test ~2%, sin crecimiento.
 - Vitest coverage thresholds + `autoUpdate`: https://vitest.dev/config/#coverage-thresholds-autoupdate
+
+## Enmienda 2026-12-17
+
+Vitest reescribe los umbrales mediante un análisis estático del archivo de configuración. Con `...CRITICAL_THRESHOLDS`, el glob crítico solo existe al ejecutar el código. Al intentar guardar una mejora, Vitest falla con un `TypeError` y tampoco guarda los pisos globales.
+
+El CLI mantiene `defineConfig` y el spread del preset, pero escribe el glob crítico y sus cuatro umbrales como literales dentro de `thresholds`. El ratchet sube hasta un tope de 90 % que cada proyecto puede ajustar. Los pisos heredados que superen ese tope se conservan.
+
+Las ramas críticas parten de 85 % y pueden subir hasta 90 % porque `autoUpdate` recibe el valor nuevo y el anterior sin indicar la métrica. Vitest 3 ignora la función de tope. El glob literal evita el fallo también en esa versión.

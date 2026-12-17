@@ -8,15 +8,10 @@ import type { InstallerOptions, InstallResult } from '../types.js';
 /**
  * Vitest + cobertura como estándar devground (ADR-0012, ADR-0025).
  *
- * Escribe un `vitest.config.mjs` que fusiona el preset compartido
- * (`@devground/vitest-config`, que aporta reporters, include/exclude y los
- * umbrales ALTOS de rutas críticas) y declara INLINE el piso global con
- * `autoUpdate: true` — el "ratchet". autoUpdate reescribe los umbrales del
- * archivo de config que Vitest carga; por eso el piso vive AQUÍ, en el repo del
- * consumidor (committeado), y no en el preset (node_modules, no committeable):
- * así el piso sube con la cobertura real y NUNCA regresa. El piso arranca en 0 a
- * propósito — el primer `test:coverage` lo siembra con la cobertura actual del
- * proyecto (sin romper repos con poca cobertura hoy) y de ahí solo puede subir.
+ * El config del proyecto hereda los reporters y globs de archivos del preset.
+ * Vitest reescribe los umbrales en ese archivo, así que tanto el glob crítico
+ * como los pisos globales deben ser literales. Los globales parten de 0 para
+ * que el primer `test:coverage` los siembre hasta el tope del proyecto.
  *
  * Añade los scripts `test` y `test:coverage` solo si no existen (no
  * sobreescribe los del usuario). No es un generador de tests: instala la red y
@@ -178,19 +173,16 @@ ${roots.map((r) => `        '${r}/**/*.${testExt}',\n`).join('')}        '**/*.d
       ],
 `;
 
-  // NOTA: se usa defineConfig + spread, NO mergeConfig. autoUpdate de Vitest
-  // reescribe los umbrales con una transformación estática del archivo y falla
-  // ("configuration file is too complex") cuando el config está envuelto en
-  // mergeConfig. El spread mantiene el config plano para que el ratchet funcione
-  // y a la vez hereda reporters/include/exclude + rutas críticas del preset.
+  // autoUpdate reescribe el archivo de forma estática. mergeConfig impide
+  // analizarlo y el spread de CRITICAL_THRESHOLDS deja el glob sin objeto
+  // donde escribir. vitest-ratchet.test.ts compara el literal con el preset.
   return `import { defineConfig } from 'vitest/config';
-import base, { CRITICAL_THRESHOLDS } from '@devground/vitest-config';
+import base from '@devground/vitest-config';
 
-// Umbrales de cobertura VIVOS en este repo (committeados). CRITICAL_THRESHOLDS
-// (rutas dinero/leads/auth, ADR-0012) se hereda del preset; el piso GLOBAL con
-// ratchet lo lleva este archivo: autoUpdate sube estos números a la cobertura
-// real y nunca los baja (ADR-0025). Arrancan en 0 → el primer test:coverage
-// los siembra con la cobertura actual del proyecto.
+// El ratchet solo sube hasta el tope y conserva pisos superiores (ADR-0025).
+// Ajusta este número por proyecto.
+const TOPE = 90;
+
 export default defineConfig({
   ...base,
   test: {
@@ -198,8 +190,13 @@ export default defineConfig({
 ${testGlobs}    coverage: {
       ...base.test.coverage,
 ${coverageGlobs}      thresholds: {
-        ...CRITICAL_THRESHOLDS,
-        autoUpdate: true,
+        '**/{payments,pricing,billing,checkout,commission,refund,auth,session,leads,webhooks,risk}/**': {
+          lines: 90,
+          functions: 90,
+          statements: 90,
+          branches: 85,
+        },
+        autoUpdate: (nuevo, previo) => Math.max(previo, Math.min(TOPE, nuevo)),
         lines: 0,
         functions: 0,
         branches: 0,

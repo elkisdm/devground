@@ -133,7 +133,7 @@ describe('eslint installer', () => {
 });
 
 describe('vitest installer', () => {
-  it('adds deps, writes a merged config with the autoUpdate ratchet, and sets test scripts', () => {
+  it('adds deps, writes a config with a capped ratchet, and sets test scripts', () => {
     const { ops, devDeps, writes, pkg } = makeRecordingOps({ name: 'app' });
 
     const result = vitest.install(optionsFor(NODE_STACK, ops));
@@ -146,17 +146,18 @@ describe('vitest installer', () => {
     ]);
     expect(writes).toHaveLength(1);
     expect(writes[0]?.path).toBe('/proj/vitest.config.mjs');
-    // defineConfig + spread (NOT mergeConfig) so Vitest's autoUpdate can rewrite it,
-    // while still inheriting the preset's critical-path thresholds.
-    expect(writes[0]?.content).toContain(
-      "import base, { CRITICAL_THRESHOLDS } from '@devground/vitest-config'",
+    const content = writes[0].content;
+    expect(content).toContain("import base from '@devground/vitest-config'");
+    expect(content).toContain('defineConfig({');
+    expect(content).toContain('...base.test.coverage');
+    expect(content).not.toContain('mergeConfig');
+    expect(content).not.toContain('CRITICAL_THRESHOLDS');
+    expect(content).toContain('const TOPE = 90;');
+    expect(content).toContain(
+      'autoUpdate: (nuevo, previo) => Math.max(previo, Math.min(TOPE, nuevo))',
     );
-    expect(writes[0]?.content).toContain('defineConfig({');
-    expect(writes[0]?.content).not.toContain('mergeConfig');
-    expect(writes[0]?.content).toContain('...CRITICAL_THRESHOLDS');
-    expect(writes[0]?.content).toContain('autoUpdate: true');
     // ratchet seeds at 0 so it never spuriously breaks a low-coverage repo
-    expect(writes[0]?.content).toContain('lines: 0');
+    expect(content).toContain('lines: 0');
     const scripts = pkg().scripts as Record<string, string>;
     expect(scripts.test).toBe('vitest run');
     expect(scripts['test:coverage']).toBe('vitest run --coverage');
