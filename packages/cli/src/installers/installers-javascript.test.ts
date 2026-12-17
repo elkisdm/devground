@@ -44,7 +44,7 @@ describe('vitest installer (JavaScript projects)', () => {
       "include: ['src/**/*.test.{js,jsx}', 'packages/*/src/**/*.test.{js,jsx}']",
     );
     expect(content).toContain("include: ['src/**/*.{js,jsx}', 'packages/*/src/**/*.{js,jsx}']");
-    expect(content).toContain('autoUpdate: true');
+    expect(content).toContain('autoUpdate: (nuevo, previo) =>');
   });
 
   it('leaves the preset globs alone on a TypeScript project', () => {
@@ -75,7 +75,7 @@ describe('vitest installer (JavaScript projects)', () => {
     expect(content).toContain("include: ['app/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}']");
     expect(content).toContain("'app/**/*.test.{ts,tsx}',\n");
     expect(content).toContain("'**/*.d.ts'");
-    expect(content).toContain('autoUpdate: true');
+    expect(content).toContain('autoUpdate: (nuevo, previo) =>');
   });
 
   it('uses the detected roots on a JavaScript project', () => {

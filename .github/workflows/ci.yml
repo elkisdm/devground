@@ -57,6 +57,13 @@ jobs:
       - name: Build
         run: pnpm -r build
 
+      - name: Install zsh if missing
+        run: |
+          if ! command -v zsh >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y zsh
+          fi
+
       - name: Test
         run: pnpm -r test
 

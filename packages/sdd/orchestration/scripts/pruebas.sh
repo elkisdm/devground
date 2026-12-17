@@ -9,10 +9,11 @@
 #   pruebas.sh --paquetes      paquetes afectados completos (hito, antes de pedir corte).
 #   pruebas.sh --todo          suite completa (solo antes de mezclar a main si el CI no corre).
 # Opciones: --desde <ref> (por defecto origin/main).
-#
+#   Si la corrida falló sin detalle, revisa la salida y repite con pruebas.sh --todo.
 # Cada corrida guarda los archivos que fallaron en .pruebas/fallidas.txt (raíz del repo, ignorado por git).
 # Turbo además cachea por paquete: un paquete que ya pasó con las mismas entradas no se vuelve a correr.
 set -u
+set -o pipefail
 DESDE=origin/main
 MODO=afectadas
 ARCHIVOS=()
@@ -29,10 +30,10 @@ done
 
 RAIZ=$(git rev-parse --show-toplevel) || exit 1
 cd "$RAIZ" || exit 1
-mkdir -p .pruebas
+mkdir -p .pruebas || exit 1
 grep -qx '.pruebas/' .git/info/exclude 2>/dev/null || echo '.pruebas/' >> "$(git rev-parse --git-common-dir)/info/exclude"
 REPORTES="$RAIZ/.pruebas/json"
-rm -rf "$REPORTES"; mkdir -p "$REPORTES"
+rm -rf "$REPORTES" && mkdir -p "$REPORTES" || exit 1
 TURBO=0; [ -f turbo.json ] && TURBO=1
 
 correr_paquete() { # $1 = carpeta del paquete; resto = args de vitest
@@ -56,13 +57,17 @@ ESTADO=0
 case $MODO in
   todo)
     if (( TURBO )); then pnpm exec turbo run test --continue || ESTADO=1; else correr_paquete . || ESTADO=1; fi ;;
-  paquetes)
-    for p in $(paquetes_afectados); do tiene_test $p || continue; echo "▸ $p (completo)"; correr_paquete $p || ESTADO=1; done ;;
-  afectadas)
-    for p in $(paquetes_afectados); do
+  paquetes|afectadas)
+    PAQUETES=$(paquetes_afectados) || { echo "No se pudieron listar los paquetes afectados (turbo ls --affected)."; ESTADO=1; }
+    for p in ${(f)PAQUETES}; do
       tiene_test $p || continue
-      echo "▸ $p (solo lo afectado desde $DESDE)"
-      correr_paquete $p --changed "$DESDE" --passWithNoTests || ESTADO=1
+      if [[ $MODO = paquetes ]]; then
+        echo "▸ $p (completo)"
+        correr_paquete $p || ESTADO=1
+      else
+        echo "▸ $p (solo lo afectado desde $DESDE)"
+        correr_paquete $p --changed "$DESDE" --passWithNoTests || ESTADO=1
+      fi
     done ;;
   relacionadas)
     # Solo en el paquete de cada archivo: es la vuelta rápida mientras se desarrolla. Los paquetes que lo
@@ -82,6 +87,10 @@ case $MODO in
           --reporter=default --reporter=json --outputFile.json="$REPORTES/$(echo $p | tr / _).json" ) || ESTADO=1
     done ;;
   fallidas)
+    if [[ -f .pruebas/sin-detalle ]]; then
+      echo "La última corrida falló sin detalle. Repite con pruebas.sh --todo."
+      exit 1
+    fi
     [ -s .pruebas/fallidas.txt ] || { echo "No hay fallidas registradas en .pruebas/fallidas.txt"; exit 0; }
     typeset -A POR_PAQ
     while IFS=$'\t' read -r p f; do POR_PAQ[$p]+=" $f"; done < .pruebas/fallidas.txt
@@ -92,26 +101,65 @@ case $MODO in
 esac
 
 # Registra las fallidas de esta corrida (paquete<TAB>archivo) para --fallidas.
-python3 - "$RAIZ" "$REPORTES" "$MODO" <<'EOF'
-import json, os, sys, glob
-raiz, reportes, modo = sys.argv[1:]
-fallidas = []
-for r in glob.glob(os.path.join(reportes, '*.json')):
+python3 - "$RAIZ" "$REPORTES" "$MODO" "$TURBO" "$ESTADO" <<'EOF'
+import json, sys
+from pathlib import Path
+
+raiz = Path(sys.argv[1])
+reportes = Path(sys.argv[2])
+modo, turbo, estado = sys.argv[3:]
+error = estado != '0'
+fallidas = set()
+ejecutadas = 0
+# Path.glob incluye el reporte oculto del paquete raíz (..json).
+archivos = list(reportes.glob('*.json'))
+for ruta in archivos:
     try:
-        d = json.load(open(r))
-    except Exception:
-        continue
-    for t in d.get('testResults', []):
-        if t.get('status') == 'failed':
-            f = t['name']
-            d2 = os.path.dirname(f)
-            while d2 != raiz and not os.path.exists(os.path.join(d2, 'package.json')):
-                d2 = os.path.dirname(d2)
-            fallidas.append((os.path.relpath(d2, raiz) if d2 != raiz else '.', f))
-destino = os.path.join(raiz, '.pruebas', 'fallidas.txt')
-with open(destino, 'w') as fh:
-    for p, f in sorted(set(fallidas)):
-        fh.write(f'{p}\t{f}\n')
-print(f'\n{len(set(fallidas))} archivo(s) de prueba fallando' + (' → repite con: pruebas.sh --fallidas' if fallidas else '. Todo verde.'))
+        datos = json.loads(ruta.read_text())
+        resultados = datos['testResults']
+        if 'numPassedTests' in datos:
+            ejecutadas += datos['numPassedTests'] + datos.get('numFailedTests', 0)
+        elif 'numTotalTests' in datos:
+            ejecutadas += datos['numTotalTests'] - datos.get('numPendingTests', 0) - datos.get('numTodoTests', 0)
+        else:
+            ejecutadas += sum(a['status'] == 'passed' for t in resultados for a in t.get('assertionResults', []))
+        if datos.get('numFailedTests') or datos.get('success') is False:
+            error = True
+        for t in resultados:
+            if t['status'] != 'failed':
+                continue
+            archivo = t['name']
+            paquete = (raiz / archivo).parent
+            while raiz in paquete.parents and not (paquete / 'package.json').exists():
+                paquete = paquete.parent
+            fallidas.add((paquete.relative_to(raiz), archivo))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        print(f'Reporte ilegible {ruta}: {exc}', file=sys.stderr)
+        error = True
+
+destino = raiz / '.pruebas'
+with (destino / 'fallidas.txt').open('w') as fh:
+    for paquete, archivo in sorted(fallidas):
+        fh.write(f'{paquete}\t{archivo}\n')
+
+marca = destino / 'sin-detalle'
+if error and not fallidas:
+    marca.touch()
+    print('La corrida falló sin detalle de la prueba afectada. Revisa la salida y repite con pruebas.sh --todo.')
+    if turbo == '1':
+        print('Turbo cachea los paquetes que pasaron y repite solo los que fallaron con las mismas entradas.')
+    sys.exit(1)
+
+marca.unlink(missing_ok=True)
+if fallidas:
+    print(f'\n{len(fallidas)} archivo(s) de prueba fallando → repite con: pruebas.sh --fallidas')
+    sys.exit(1)
+if ejecutadas > 0 and modo == 'fallidas':
+    print('\nPasan los archivos que habían fallado. El resto no se volvió a correr.')
+elif ejecutadas > 0:
+    print('\n0 archivo(s) de prueba fallando. Todo verde.')
+elif modo == 'todo' and turbo == '1' and not archivos:
+    print('Turbo terminó bien, sin conteo de pruebas.')
+else:
+    print('No se ejecutó ninguna prueba. Esto no es evidencia de que las pruebas pasen.')
 EOF
-exit $ESTADO

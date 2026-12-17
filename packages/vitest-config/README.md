@@ -53,3 +53,32 @@ export { default } from '@devground/vitest-config';
 
 Coverage is opt-in: the v8 provider only loads when you pass `--coverage`, so a
 plain `vitest run` works even without `@vitest/coverage-v8` installed.
+
+## Fix an existing coverage ratchet
+
+Vitest rewrites thresholds directly in your config. A spread hides the critical
+glob from the rewriter and causes a `TypeError` when coverage improves.
+
+In `vitest.config.mjs`, keep `defineConfig` and the spreads for `base`, `base.test`
+and `base.test.coverage`. Apply these changes and keep your existing global floors.
+
+```diff
+-import base, { CRITICAL_THRESHOLDS } from '@devground/vitest-config';
++import base from '@devground/vitest-config';
++
++const TOPE = 90;
+
+       thresholds: {
+-        ...CRITICAL_THRESHOLDS,
+-        autoUpdate: true,
++        '**/{payments,pricing,billing,checkout,commission,refund,auth,session,leads,webhooks,risk}/**': {
++          lines: 90,
++          functions: 90,
++          statements: 90,
++          branches: 85,
++        },
++        autoUpdate: (nuevo, previo) => Math.max(previo, Math.min(TOPE, nuevo)),
+```
+
+Run `pnpm test:coverage` with Vitest 5 or later. Adjust `TOPE` per project.
+Higher floors stay in place. Vitest 3 ignores the cap function.

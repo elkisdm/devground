@@ -7,16 +7,14 @@ import { defineConfig } from 'vitest/config';
  * any supported Node version (un config .ts no carga de forma fiable en todas las versiones soportadas). Node
  * environment, no globals, and an opt-in v8 coverage profile.
  *
- * Consume with `mergeConfig` so packages can extend (e.g. tweak `include`).
+ * For autoUpdate, use defineConfig and spread the shared settings outside thresholds.
  */
 /**
- * Rutas críticas (ADR-0012): dinero, leads/conversión y auth. Se exigen con un
- * umbral ALTO y FIJO —igual en todos los proyectos— porque un hueco ahí cuesta
- * dinero o reputación. Es deliberadamente estrecho: cobertura profunda en lo
- * crítico, NO ancha y superficial (ADR-0012 rechaza el umbral global alto).
- *
- * Vive en el preset compartido (no en el config del consumidor) porque es el
- * estándar, no una preferencia por-repo: no debe ratchetear ni relajarse.
+ * Rutas críticas (ADR-0012). El preset define los mínimos iniciales.
+ * Con autoUpdate, Vitest reescribe el config del proyecto de forma estática.
+ * Si el glob llega por spread, falla con TypeError al actualizar una métrica.
+ * El CLI escribe el glob y sus umbrales como literales para que puedan subir
+ * hasta el tope del proyecto (ADR-0025).
  */
 export const CRITICAL_GLOBS =
   '**/{payments,pricing,billing,checkout,commission,refund,auth,session,leads,webhooks,risk}/**';
@@ -42,12 +40,8 @@ export default defineConfig({
         '**/node_modules/**',
         '**/*.config.*',
       ],
-      // Los umbrales solo se exigen cuando se recolecta cobertura
-      // (`--coverage` / `test:coverage`), NO en un `vitest run` normal → añadir
-      // esto no rompe el `pnpm -r test` existente. El piso GLOBAL con ratchet
-      // (autoUpdate) lo pone el config del consumidor que escribe el CLI, para
-      // que se committee y suba EN SU repo (ver ADR-0025); aquí solo van las
-      // rutas críticas fijas, que son estándar y no deben ratchetear.
+      // Solo se exigen con --coverage. Aquí el spread es seguro porque el
+      // preset no activa autoUpdate. El CLI reemplaza thresholds por completo.
       thresholds: {
         ...CRITICAL_THRESHOLDS,
       },
