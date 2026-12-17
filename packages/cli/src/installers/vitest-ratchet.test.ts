@@ -73,7 +73,14 @@ function coverage() {
   }
   const result = spawnSync(
     process.execPath,
-    [join(project, 'node_modules/vitest/vitest.mjs'), 'run', '--coverage', '--maxWorkers=1'],
+    [
+      join(project, 'node_modules/vitest/vitest.mjs'),
+      'run',
+      '--coverage',
+      // El formato de texto cambia según el entorno (agente, CI); el JSON no.
+      '--coverage.reporter=json-summary',
+      '--maxWorkers=1',
+    ],
     { cwd: project, env, encoding: 'utf8', timeout: runTimeout },
   );
   if (result.error) throw result.error;
@@ -110,7 +117,10 @@ describe('Vitest coverage ratchet', { concurrent: false, timeout: 3 * runTimeout
     write95Percent();
     const first = coverage();
     expect(first.status, first.output).toBe(0);
-    expect(first.output).toMatch(/Functions\s*:\s*95%/);
+    const summary = JSON.parse(
+      readFileSync(join(project, 'coverage/coverage-summary.json'), 'utf8'),
+    );
+    expect(summary.total.functions.pct).toBe(95);
     expect(await thresholds()).toMatchObject(capped);
     const saved = readFileSync(config);
     const second = coverage();
