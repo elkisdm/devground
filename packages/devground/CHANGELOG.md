@@ -1,5 +1,15 @@
 # @devground/devground
 
+## 3.0.7
+
+### Patch Changes
+
+- Updated dependencies [5a48c26]
+- Updated dependencies [adabc74]
+- Updated dependencies [36b606e]
+  - @devground/husky-config@2.1.2
+  - @devground/agents-md@2.1.0
+
 ## 3.0.6
 
 ### Patch Changes
