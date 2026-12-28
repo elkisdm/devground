@@ -67,6 +67,7 @@ siguiente número de la secuencia, rellénalo y añádelo al índice de abajo.
 - [ADR-0051 — Validar solo lo necesario: `pruebas.sh` y el agente `validador`](0051-validar-solo-lo-necesario.md) (Aceptado)
 - [ADR-0052 — Probar comportamiento, no funciones](0052-probar-comportamiento-no-funciones.md) (Propuesto)
 - [ADR-0053 — Las pruebas con base de datos limpian solo lo que usaron](0053-pruebas-con-base-de-datos-rapidas.md) (Propuesto)
+- [ADR-0054 — Proteger la arquitectura con reglas que tienen fuente y un trinquete](0054-trinquete-de-arquitectura.md) (Propuesto)
 
 > `knowledge/adr/` es otra serie (conocimiento de arquitectura general). Para no confundir, se cita como KB-0001…KB-0012; los de esta carpeta, como ADR-NNNN.
 
