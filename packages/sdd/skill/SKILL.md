@@ -185,6 +185,13 @@ been verified against the actual code in Step 0, not merely inferred from the ma
 spec that names concrete files and routes is one anyone can execute without re-deriving
 the plan; a spec without them is a wish.
 
+**Decide the split before adding, not after (ADR-0054).** Write today's line count next to each
+file you modify (`wc -l`). Over the project's limit (`arquitectura/config.json`, 1,000 lines of
+code by default), the brief says which file the new code goes to. A central list that grows with
+every feature — jobs, routes, tools, tables — is organized by domain from the second domain on.
+Split by responsibility, never to hit the number: if understanding one half requires reading the
+other, they belong together.
+
 **Brief template** (include only the sections the tier calls for):
 
 ```
@@ -206,9 +213,10 @@ the plan; a spec without them is a wish.
 - [ ] <edge case / error state>
 
 ### Files & routes to touch        (REQUIRED from Tier 1 up)
-- `path/to/file.ts` — <new / modify / delete> — <what changes>
+- `path/to/file.ts` (<lines today>) — <new / modify / delete> — <what changes>
 - route `POST /api/...` — <new / changed> — <handler location>
 - <"verified against code: yes" — confirms these paths were checked, not just inferred>
+- <if a file is over the project's size limit, or this change takes it there: where the new code goes INSTEAD (ADR-0054)>
 
 ### Tests                          (REQUIRED from Tier 1 up)
 - `path/to/file.test.ts` — <what it asserts, mapped to an acceptance criterion>

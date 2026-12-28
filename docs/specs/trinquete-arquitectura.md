@@ -3,7 +3,7 @@
 **Clasificación**: feat · mediano · riesgo medio (corre en cada commit de todos los proyectos) · conocido · `packages/{husky-config,cli,sdd}`
 **Tier**: 2
 **Origen**: pedido del 27-12-2026. Decisión: [ADR-0054](../adr/0054-trinquete-de-arquitectura.md), propuesto.
-**Estado**: piloto en construcción (entregas 1 a 3).
+**Estado**: entregas 1 a 3 en piloto desde el 27-12-2026; 4 y 5 escritas, sin publicar en npm; la 6 espera los resultados.
 
 ## Objetivo
 

@@ -24,9 +24,10 @@ Todo lo que sigue describe qué cambia si activas la capa a propósito.
 | `scripts/orchestrator-context.sh` | Hook `UserPromptSubmit`. Activación: si el modelo de sesión es orquestador, inyecta el contexto de la regla y el modelo de tiers en cada turno; en Sonnet/Haiku queda en silencio.                                                                                                             |
 | `agents/ejecutor.md`              | Subagente Sonnet, esfuerzo `medium`. Implementa lógica (feat, fix, refactor, tests) a partir de su porción del brief.                                                                                                                                                                          |
 | `agents/ejecutor-mecanico.md`     | Subagente Haiku, esfuerzo `low`. Trabajo determinista sin lógica nueva: docs, renombrar, bump, formato.                                                                                                                                                                                        |
-| `agents/ejecutor-critico.md`      | Subagente Opus, esfuerzo `high`. Núcleo de riesgo de un cambio: solo con un invariante nombrado (`Invariante: …`) de auth/seguridad, dinero, dato irreversible o contrato externo (ADR-0049). |
+| `agents/ejecutor-critico.md`      | Subagente Opus, esfuerzo `high`. Núcleo de riesgo de un cambio: solo con un invariante nombrado (`Invariante: …`) de auth/seguridad, dinero, dato irreversible o contrato externo (ADR-0049).                                                                                                  |
 | `agents/planner.md`               | Subagente Opus, esfuerzo `high`. Diseña la implementación de un cambio Tier 2: archivos a tocar, riesgos, criterios de verificación. Solo lectura.                                                                                                                                             |
 | `agents/planner-deep.md`          | Subagente Opus, esfuerzo `xhigh`. Igual que `planner` pero para Tier 3 o riesgo alto (migraciones, cambios irreversibles, contratos externos, seguridad, cambios que cruzan varios módulos). Solo lectura.                                                                                     |
+| `agents/arquitecto.md`            | Subagente Opus, esfuerzo `high`. Una vez por semana o a pedido: mira tamaño, cambios y ciclos, y entrega un solo brief (ADR-0054). Solo lectura; nunca bloquea.                                                                                                                                |
 
 ## Delegación medida (ADR-0049)
 
@@ -56,7 +57,6 @@ contra su umbral, los rechazos del crítico y, con `--invariantes`, el texto de 
 para revisar una muestra. `encargar.py disponibles` recuerda el último estado de cupo de cada
 ejecutor durante `ejecutores_externos_memoria_cupo_horas`. Los patrones y umbrales viven en
 la clave `medicion` de `delegacion.json`.
-
 
 ## Modelo de tiers
 
