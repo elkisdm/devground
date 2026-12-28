@@ -1,6 +1,6 @@
 # ADR-0054: Proteger la arquitectura con reglas que tienen fuente y un trinquete
 
-- **Estado**: Propuesto
+- **Estado**: Propuesto (piloto autorizado el 2026-12-27; pasa a Aceptado con sus resultados)
 - **Fecha**: 2026-12-27
 - **Decisor**: Elkis Daza
 - **Aplica a**: `@devground/husky-config`, `@devground/eslint-config`, `@devground/cli`, `@devground/sdd` y los proyectos JS/TS que los adopten. Reemplazaría al [ADR-0010](0010-limite-tamano-modulo-funcion.md).
@@ -17,15 +17,15 @@ Antes de endurecerla había que responder si un archivo largo es malo.
 
 ### Qué dice la evidencia
 
-| Pregunta | Respuesta | Fuente |
-| --- | --- | --- |
-| ¿Más de 400 líneas es malo? | **No está demostrado.** Un archivo más largo tiene más errores porque tiene más código. Por línea ocurre lo contrario: los módulos chicos son proporcionalmente más propensos a defectos, en diez productos abiertos y con réplica en software cerrado | [Koru y otros, 2008](https://link.springer.com/article/10.1007/s10664-008-9080-x), [réplica](https://www.researchgate.net/publication/272361584_Replicating_and_Re-Evaluating_the_Theory_of_Relative_Defect-Proneness) (resúmenes) |
-| ¿Hay una norma? | Sí, para archivos: **1.000 líneas** como valor por defecto, ajustable (CWE-1080, medida de mantenibilidad de ISO/IEC 5055). No encontramos una para funciones | [CWE-1080](https://cwe.mitre.org/data/definitions/1080.html), [CISQ](https://www.it-cisq.org/coding-rules/) |
-| ¿Qué hacen las guías grandes? | Google no fija máximo. En Go desaconseja archivos de «many thousands of lines» y también «many tiny files». En TypeScript, sobre unas 40 líneas pide pensar si conviene dividir la función, sin límite duro | [Go](https://google.github.io/styleguide/go/best-practices.html), [TypeScript](https://google.github.io/styleguide/tsguide.html) |
-| ¿Dividir de más hace daño? | Sí, según Ousterhout: piezas tan unidas que hay que leerlas juntas. Es argumento, no experimento | [APOSD vs Clean Code](https://github.com/johnousterhout/aposd-vs-clean-code) |
-| ¿Los ciclos entre módulos son malos? | Los componentes en ciclos concentran la mayoría de los defectos. También está en la norma (CWE-1047) | [Oyetoyan y otros, 2013](https://www.sintef.no/en/publications/publication/1061195/) (resumen), [CWE-1047](https://cwe.mitre.org/data/definitions/1047.html) |
-| ¿Qué anticipa defectos? | Cuánto cambia un componente **en relación con su tamaño**, no el tamaño ni el cambio absoluto: distinguió los propensos a fallar con 89 % de acierto en Windows Server 2003 | [Nagappan y Ball, 2005](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/icse05churn.pdf) |
-| ¿Cambia algo con agentes de IA? | Leer más código cuesta más. En tareas sintéticas el acierto cae al crecer el código que hay que comprender; al buscar, no. Un estudio de 465 cambios asocia más líneas con más tokens. No prueban un umbral | [2610.10610](https://arxiv.org/html/2610.10610), [2610.21914](https://arxiv.org/html/2610.21914v1) (prepublicaciones) |
+| Pregunta                             | Respuesta                                                                                                                                                                                                                                              | Fuente                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ¿Más de 400 líneas es malo?          | **No está demostrado.** Un archivo más largo tiene más errores porque tiene más código. Por línea ocurre lo contrario: los módulos chicos son proporcionalmente más propensos a defectos, en diez productos abiertos y con réplica en software cerrado | [Koru y otros, 2008](https://link.springer.com/article/10.1007/s10664-008-9080-x), [réplica](https://www.researchgate.net/publication/272361584_Replicating_and_Re-Evaluating_the_Theory_of_Relative_Defect-Proneness) (resúmenes) |
+| ¿Hay una norma?                      | Sí, para archivos: **1.000 líneas** como valor por defecto, ajustable (CWE-1080, medida de mantenibilidad de ISO/IEC 5055). No encontramos una para funciones                                                                                          | [CWE-1080](https://cwe.mitre.org/data/definitions/1080.html), [CISQ](https://www.it-cisq.org/coding-rules/)                                                                                                                        |
+| ¿Qué hacen las guías grandes?        | Google no fija máximo. En Go desaconseja archivos de «many thousands of lines» y también «many tiny files». En TypeScript, sobre unas 40 líneas pide pensar si conviene dividir la función, sin límite duro                                            | [Go](https://google.github.io/styleguide/go/best-practices.html), [TypeScript](https://google.github.io/styleguide/tsguide.html)                                                                                                   |
+| ¿Dividir de más hace daño?           | Sí, según Ousterhout: piezas tan unidas que hay que leerlas juntas. Es argumento, no experimento                                                                                                                                                       | [APOSD vs Clean Code](https://github.com/johnousterhout/aposd-vs-clean-code)                                                                                                                                                       |
+| ¿Los ciclos entre módulos son malos? | Los componentes en ciclos concentran la mayoría de los defectos. También está en la norma (CWE-1047)                                                                                                                                                   | [Oyetoyan y otros, 2013](https://www.sintef.no/en/publications/publication/1061195/) (resumen), [CWE-1047](https://cwe.mitre.org/data/definitions/1047.html)                                                                       |
+| ¿Qué anticipa defectos?              | Cuánto cambia un componente **en relación con su tamaño**, no el tamaño ni el cambio absoluto: distinguió los propensos a fallar con 89 % de acierto en Windows Server 2003                                                                            | [Nagappan y Ball, 2005](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/icse05churn.pdf)                                                                                                                       |
+| ¿Cambia algo con agentes de IA?      | Leer más código cuesta más. En tareas sintéticas el acierto cae al crecer el código que hay que comprender; al buscar, no. Un estudio de 465 cambios asocia más líneas con más tokens. No prueban un umbral                                            | [2610.10610](https://arxiv.org/html/2610.10610), [2610.21914](https://arxiv.org/html/2610.21914v1) (prepublicaciones)                                                                                                              |
 
 Lo medimos en el mismo monorepo, en 60 días: 5,3 arreglos por cada 1.000 líneas en los archivos de más de 1.000, 4,7 en los de 400 a 600 y 9,3 en los de menos de 100. Coincide con Koru.
 
@@ -41,15 +41,15 @@ Lo medimos en el mismo monorepo, en 60 días: 5,3 arreglos por cada 1.000 línea
 
 ### Reglas
 
-| Regla | Valor inicial | De dónde sale | Efecto |
-| --- | --- | --- | --- |
-| Ciclos nuevos entre módulos | 0 | CWE-1047, Oyetoyan | Bloquea |
-| Saltarse una capa declarada | 0 nuevos | CWE-1054 | Bloquea, si el proyecto declaró capas |
-| Líneas por archivo | 1.000 | CWE-1080 | Bloquea |
-| Parámetros por función | 7 | CWE-1064 | Bloquea en funciones nuevas |
-| Complejidad por función | 20 | valor por defecto de ESLint; la evidencia es mixta | Informa al agente arquitecto |
-| Líneas por función | sin límite | ninguna norma lo fija | Se retira la regla de 80 |
-| 400 líneas por archivo | — | sin evidencia | Se retira el aviso |
+| Regla                       | Valor inicial | De dónde sale                                      | Efecto                                |
+| --------------------------- | ------------- | -------------------------------------------------- | ------------------------------------- |
+| Ciclos nuevos entre módulos | 0             | CWE-1047, Oyetoyan                                 | Bloquea                               |
+| Saltarse una capa declarada | 0 nuevos      | CWE-1054                                           | Bloquea, si el proyecto declaró capas |
+| Líneas por archivo          | 1.000         | CWE-1080                                           | Bloquea                               |
+| Parámetros por función      | 7             | CWE-1064                                           | Bloquea en funciones nuevas           |
+| Complejidad por función     | 20            | valor por defecto de ESLint; la evidencia es mixta | Informa al agente arquitecto          |
+| Líneas por función          | sin límite    | ninguna norma lo fija                              | Se retira la regla de 80              |
+| 400 líneas por archivo      | —             | sin evidencia                                      | Se retira el aviso                    |
 
 Todos son ajustables por proyecto. Cambiar uno exige escribir por qué.
 
@@ -57,7 +57,9 @@ Todos son ajustables por proyecto. Cambiar uno exige escribir por qué.
 
 Lo que hoy incumple queda en una línea base versionada que **solo baja**. Un archivo sobre 1.000 puede crecer 50 líneas en total, para arreglos chicos; después, lo nuevo va en otro archivo. Las 50 son criterio propio: sin margen se habría frenado el 24 % de los cambios de dos semanas (447 de 1.808). Una excepción lleva motivo y fecha de revisión, y la decide una persona. No cuentan pruebas, migraciones ni código generado.
 
-Para los tamaños se usa un medidor propio: las supresiones de ESLint cuentan violaciones por archivo y `max-lines` da una sola, así que uno de 5.000 líneas podría llegar a 9.000 sin aviso. Para ciclos y capas, `dependency-cruiser` con su línea base `shrink-only`.
+Se cuentan líneas de código, sin blancos ni comentarios, como dice la norma: contar comentarios premiaría borrarlos. En el monorepo medido eso baja de 54 a 33 archivos sobre 1.000.
+
+Para los tamaños se usa un medidor propio: las supresiones de ESLint cuentan violaciones por archivo y `max-lines` da una sola, así que uno de 5.000 líneas podría llegar a 9.000 sin aviso. Para ciclos y capas, `dependency-cruiser` con su línea base `shrink-only`, solo en los paquetes que toca el commit (entre 1 y 3 segundos por paquete). Los ciclos que solo existen por tipos no cuentan: desaparecen al compilar.
 
 ### Agente `arquitecto`
 
