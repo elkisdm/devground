@@ -38,3 +38,22 @@ if ! npx --no-install lint-staged; then
   echo ""
   exit 1
 fi
+
+# ADR-0054: tamaño y ciclos con línea base. Solo en proyectos que lo adoptaron
+# (`devground-arquitectura iniciar`). Únicamente la salida 1 bloquea.
+if [ -f arquitectura/config.json ]; then
+  codigo=0
+  if command -v node >/dev/null 2>&1 && npx --no-install devground-arquitectura --version >/dev/null 2>&1; then
+    npx --no-install devground-arquitectura verificar || codigo=$?
+  else
+    codigo=127
+  fi
+  if [ "$codigo" -eq 1 ]; then
+    echo ""
+    echo "  ✖ Commit detenido: arriba dice qué rompe la arquitectura y qué hacer. Tus cambios siguen en tus archivos."
+    echo ""
+    exit 1
+  elif [ "$codigo" -ne 0 ]; then
+    echo "  ! devground-arquitectura no pudo correr (ADR-0054): se OMITE la revisión. El commit continúa."
+  fi
+fi
