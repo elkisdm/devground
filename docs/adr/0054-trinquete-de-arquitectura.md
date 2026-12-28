@@ -59,7 +59,7 @@ Lo que hoy incumple queda en una línea base versionada que **solo baja**. Un ar
 
 Se cuentan líneas de código, sin blancos ni comentarios, como dice la norma: contar comentarios premiaría borrarlos. En el monorepo medido eso baja de 54 a 33 archivos sobre 1.000.
 
-Para los tamaños se usa un medidor propio: las supresiones de ESLint cuentan violaciones por archivo y `max-lines` da una sola, así que uno de 5.000 líneas podría llegar a 9.000 sin aviso. Para ciclos y capas, `dependency-cruiser` con su línea base `shrink-only`, solo en los paquetes que toca el commit (entre 1 y 3 segundos por paquete). Los ciclos que solo existen por tipos no cuentan: desaparecen al compilar.
+Para los tamaños se usa un medidor propio: las supresiones de ESLint cuentan violaciones por archivo y `max-lines` da una sola, así que uno de 5.000 líneas podría llegar a 9.000 sin aviso. Para ciclos y capas, `dependency-cruiser` con una línea base propia que también solo baja (la suya compara ciclo por ciclo y repite un mismo nudo varias veces), solo en los paquetes que toca el commit (entre 1 y 3 segundos por paquete). Los ciclos que solo existen por tipos no cuentan: desaparecen al compilar.
 
 ### Agente `arquitecto`
 

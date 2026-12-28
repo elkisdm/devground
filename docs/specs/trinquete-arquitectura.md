@@ -40,7 +40,7 @@ Un binario sin dependencias propias, `devground-arquitectura`, en `packages/husk
 - `config.json`: `limite` (1000), `margen` (50), `incluir`, `excluir`, `paquetes` (carpetas donde se buscan ciclos).
 - `linea-base.json`: `{ "ruta": lineas }`, ordenado por ruta.
 - `excepciones.json`: `{ "ruta": { "hasta": lineas, "motivo", "revisar": "AAAA-MM-DD" } }`.
-- `ciclos/<paquete>.json`: línea base de `dependency-cruiser`.
+- `ciclos/<paquete>.json`: línea base de ciclos y capas que encontró `dependency-cruiser`.
 
 | Comando       | Qué hace                                                                                                                                  |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,6 +52,13 @@ Un binario sin dependencias propias, `devground-arquitectura`, en `packages/husk
 Un archivo bloquea solo si se cumplen las tres: pasa el límite, pasa lo permitido (su marca más el margen, o su excepción) y **creció** respecto de `HEAD`. Así, achicar o tocar sin agrandar siempre pasa. Si el archivo ya estaba sobre el límite y no tiene marca, su marca es el tamaño que tenía en `HEAD`.
 
 La marca baja sola al achicar el archivo, y desaparece cuando queda en el límite o menos; el comando agrega `linea-base.json` al commit. Nada en el comando sube una marca.
+
+Reglas de ciclos:
+
+- Cada paquete sigue e informa solo sus propios módulos, con rutas desde la raíz, también en su línea base; un ciclo que cruza dos paquetes queda fuera del piloto.
+- El fallo de un paquete avisa por ese paquete y no apaga la revisión de los demás, ni en `iniciar`, ni en `verificar`, ni en `informe`.
+- Los ciclos nuevos que comparten archivos son un solo nudo y se muestra uno, el más corto.
+- Los ciclos de la línea base que comparten archivos forman un grupo conocido: uno es conocido si todos sus archivos están en un mismo grupo, y la línea base se reescribe con los conocidos que hay hoy, así que nunca entra uno con un archivo ajeno.
 
 ## Invariantes
 
@@ -75,6 +82,12 @@ La marca baja sola al achicar el archivo, y desaparece cuando queda en el límit
 - **Reutilización**: el patrón de línea base del ADR-0025 y el hook `pre-commit` de `husky-config`.
 - **Consumidores**: proyectos con `husky-config`; los que tienen pasos propios en su `pre-commit` se integran a mano. Quien dependa de los avisos del ADR-0010 deja de verlos.
 - **Afirmaciones**: README de `eslint-config`, `docs/usage.md`, el índice de ADRs y la auditoría `aud-limits`.
+
+## Resultado sobre un monorepo real (14 días, 400 cambios)
+
+- Tamaño: frenó 75 cambios (19 %), en pocos archivos que concentran casi todo; 0,2 s por cambio. Conviene dividir esos primero, no subir el límite.
+- Ciclos: 9 nudos nuevos en el período; 1 a 2 s por paquete.
+- La primera versión repetía cada ciclo en cada aplicación que lo importaba y un paquete mal configurado apagaba a otro. Lo mostró la historia real, no las pruebas.
 
 ## Fuera
 

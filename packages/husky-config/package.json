@@ -3,13 +3,15 @@
   "version": "2.1.1",
   "description": "Git hooks setup with Husky (pre-commit runs lint-staged, commit-msg runs commitlint)",
   "bin": {
-    "devground-husky": "./setup.js"
+    "devground-husky": "./setup.js",
+    "devground-arquitectura": "./arquitectura/cli.js"
   },
   "scripts": {
     "test": "node --test"
   },
   "files": [
     "setup.js",
+    "arquitectura/",
     "hooks/"
   ],
   "keywords": [
@@ -29,7 +31,13 @@
     "access": "public"
   },
   "peerDependencies": {
+    "dependency-cruiser": ">=16.0.0",
     "husky": ">=9.0.0"
+  },
+  "peerDependenciesMeta": {
+    "dependency-cruiser": {
+      "optional": true
+    }
   },
   "repository": {
     "type": "git",
@@ -39,5 +47,8 @@
   "homepage": "https://github.com/elkisdm/devground/tree/main/packages/husky-config#readme",
   "bugs": {
     "url": "https://github.com/elkisdm/devground/issues"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "18.9.1"
   }
 }
