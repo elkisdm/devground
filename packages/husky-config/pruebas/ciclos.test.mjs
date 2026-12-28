@@ -150,3 +150,13 @@ test('un paquete de 1.300 módulos se revisa en menos de 5 segundos', () => {
   assert.equal(codigo, 0, error);
   assert.ok(performance.now() - inicio < 5000);
 });
+
+test('sin dependency-cruiser en el proyecto, usa el instalado junto al comando', () => {
+  const repo = adoptado();
+  repo.preparar('a.ts', "import { b } from './b';\nexport const a = () => b;\n");
+  repo.preparar('b.ts', "import { a } from './a';\nexport const b = () => a;\n");
+  assert.equal(repo.existe('node_modules'), false);
+  const { codigo: salida, error } = repo.verificar();
+  assert.equal(salida, 1);
+  assert.match(error, /Ciclo nuevo: (a|b)\.ts/);
+});

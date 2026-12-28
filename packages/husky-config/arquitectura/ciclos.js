@@ -9,17 +9,27 @@ const PARALELO = 3;
 const LIMITE_MS = 30_000;
 const CONFIGS_PROPIAS = ['cjs', 'js', 'mjs', 'json'].map((ext) => `.dependency-cruiser.${ext}`);
 
-/** Busca el binario desde la carpeta del paquete hasta la raíz del proyecto. */
+/** Carpetas del paquete hacia arriba, hasta la raíz del proyecto. */
+function haciaLaRaiz(carpeta, raiz) {
+  const carpetas = [carpeta];
+  while (carpetas.at(-1) !== raiz && carpetas.at(-1) !== path.dirname(carpetas.at(-1))) {
+    carpetas.push(path.dirname(carpetas.at(-1)));
+  }
+  return carpetas.map((dir) => path.join(dir, 'node_modules'));
+}
+
+/** Manda el del proyecto; si no tiene, el instalado junto a este comando (instalación global). */
 function buscarCli(carpeta, raiz) {
-  for (let actual = carpeta; ; actual = path.dirname(actual)) {
-    const instalado = path.join(actual, 'node_modules', 'dependency-cruiser');
+  const propias = require.resolve.paths('dependency-cruiser');
+  for (const modulos of [...haciaLaRaiz(carpeta, raiz), ...propias]) {
+    const instalado = path.join(modulos, 'dependency-cruiser');
     const manifiesto = path.join(instalado, 'package.json');
     if (fs.existsSync(manifiesto)) {
       const { bin } = JSON.parse(fs.readFileSync(manifiesto, 'utf8'));
       return path.join(fs.realpathSync(instalado), bin['dependency-cruiser']);
     }
-    if (actual === raiz || actual === path.dirname(actual)) return null;
   }
+  return null;
 }
 
 /** Sin TypeScript, dependency-cruiser ignora los `.ts` sin decir nada. */

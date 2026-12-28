@@ -94,6 +94,9 @@ y `paquetes`. Una excepción la decide una persona, en
   Achicarlo o tocarlo sin agrandarlo siempre pasa, y la marca baja sola.
 - Las capas se declaran en tu `.dependency-cruiser.cjs`; lo nuevo que las salte
   también se frena.
+- Sin `dependency-cruiser` en el proyecto usa el instalado junto al comando: con
+  `npm i -g` del paquete, `dependency-cruiser` y `typescript` basta para probarlo
+  sin sumar dependencias.
 - Cada paquete se revisa por separado: un ciclo que cruza dos paquetes queda
   fuera del piloto y no se detecta.
 - Un error del medidor nunca impide un commit: avisa y deja pasar. En un merge

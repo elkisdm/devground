@@ -1,7 +1,7 @@
 // Las tres invariantes del diseño.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adoptado, crearRepo, codigo } from './repo.mjs';
+import { adoptado, cliSuelto, crearRepo, codigo } from './repo.mjs';
 
 const BASE = 'arquitectura/linea-base.json';
 const marcas = (repo) => JSON.parse(repo.git('show', `HEAD:${BASE}`));
@@ -94,12 +94,13 @@ test('invariante 2: sin git, avisa y deja pasar', () => {
 
 test('invariante 2: sin dependency-cruiser, avisa, deja pasar y sigue midiendo tamaño', () => {
   const repo = adoptado(undefined, {});
+  const cli = cliSuelto();
   repo.preparar('a.ts', codigo(2));
-  const pasa = repo.verificar();
+  const pasa = repo.correr('verificar', '', cli);
   assert.equal(pasa.codigo, 0);
   assert.match(pasa.error, /sin dependency-cruiser instalado/);
   repo.preparar('g.ts', codigo(40));
-  assert.equal(repo.verificar().codigo, 1);
+  assert.equal(repo.correr('verificar', '', cli).codigo, 1);
 });
 
 test('sin configuración, el proyecto no adoptó esto: salida 0 en silencio', () => {

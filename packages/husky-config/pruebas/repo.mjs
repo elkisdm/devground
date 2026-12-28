@@ -1,6 +1,7 @@
 // Repos git temporales reales para probar el comando como lo usa quien lo consume.
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
+  cpSync,
   mkdtempSync,
   mkdirSync,
   writeFileSync,
@@ -29,6 +30,15 @@ export const entorno = {
   GIT_COMMITTER_NAME: 'Prueba',
   GIT_COMMITTER_EMAIL: 'prueba@example.com',
 };
+
+/** Copia del comando en una carpeta sin dependencias alrededor; devuelve su `cli.js`. */
+export function cliSuelto() {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'arq-cli-')));
+  creados.push(dir);
+  cpSync(join(paquete, 'arquitectura'), join(dir, 'arquitectura'), { recursive: true });
+  cpSync(join(paquete, 'package.json'), join(dir, 'package.json'));
+  return join(dir, 'arquitectura', 'cli.js');
+}
 
 /** `n` líneas de código distintas. */
 export const codigo = (n, nombre = 'v') =>
@@ -61,8 +71,8 @@ export function crearRepo({ git: conGit = true, config } = {}) {
       repo.git('add', '-A');
       repo.git('commit', '-q', '--no-verify', '--allow-empty', '-m', mensaje);
     },
-    correr(comando, entrada) {
-      const r = spawnSync(process.execPath, [CLI, ...[comando].flat()], {
+    correr(comando, entrada, cli = CLI) {
+      const r = spawnSync(process.execPath, [cli, ...[comando].flat()], {
         cwd: dir,
         env: entorno,
         input: entrada ?? '',
