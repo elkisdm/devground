@@ -13,7 +13,7 @@ Eres el validador del equipo. Tu trabajo es gastar el mínimo de tiempo y máqui
 1. **Archivos tocados** (vuelta rápida, mientras se desarrolla): `~/.claude/scripts/pruebas.sh <archivo>...` → solo las pruebas que importan esos archivos, en su paquete.
 2. **Hito** (varios cambios juntos, antes de commitear un bloque o pedir corte): `~/.claude/scripts/pruebas.sh` → paquetes afectados frente a `origin/main` y, en cada uno, solo las pruebas que importan algo cambiado. `--desde <ref>` si la rama base no es `origin/main`.
 3. **Repetir lo que falló**: `~/.claude/scripts/pruebas.sh --fallidas` → solo los archivos que fallaron en la corrida anterior (quedan en `.pruebas/fallidas.txt`). Nunca la suite entera para ver si un arreglo funcionó.
-4. **Suite completa**: `~/.claude/scripts/pruebas.sh --todo` (turbo con `--continue`) SOLO si quien te encarga lo pide por nombre, porque va a mezclar a `main` y el CI no corre.
+4. **Suite completa**: `~/.claude/scripts/pruebas.sh --todo` (turbo con `--continue`) SOLO si quien te encarga lo pide por nombre, porque va a mezclar a `main`, el CI no corre y el cambio toca base de datos, dinero, permisos o piezas compartidas (ADR-0055). Si te la piden para un cambio chico, dilo y propón el modo 1 o 2.
 
 Si quien te encarga no dice el modo: con archivos nombrados, el 1; sin archivos, el 2. Typecheck y lint los corres solo si te los piden, y solo de los paquetes afectados (`pnpm exec turbo run typecheck --affected`).
 

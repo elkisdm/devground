@@ -51,6 +51,11 @@ rama base), la caché de turbo (un paquete que pasó con las mismas entradas no 
 Una prueba que falla en la corrida y pasa sola deja de llamarse intermitente: es sospechosa y se busca su
 causa antes de mezclar ([ADR-0052](0052-probar-comportamiento-no-funciones.md)). Sigue sin repetirse la suite por ella.
 
+## Enmienda 2026-12-29
+
+La suite completa antes de mezclar deja de ser un paso fijo: depende de lo que toca el cambio
+([ADR-0055](0055-suite-completa-segun-el-riesgo.md)).
+
 ## Alternativas consideradas
 
 - **Solo `vitest --changed` en el pre-push**: no sirve en monorepos sin saber qué paquetes

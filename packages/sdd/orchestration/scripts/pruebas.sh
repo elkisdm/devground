@@ -7,7 +7,8 @@
 #   pruebas.sh <archivo>...    solo las pruebas relacionadas con esos archivos (vitest related).
 #   pruebas.sh --fallidas      repite solo los archivos de prueba que fallaron en la última corrida.
 #   pruebas.sh --paquetes      paquetes afectados completos (hito, antes de pedir corte).
-#   pruebas.sh --todo          suite completa (solo antes de mezclar a main si el CI no corre).
+#   pruebas.sh --todo          suite completa: una vez antes de mezclar, sin CI, y solo si el cambio toca base de datos,
+#                              dinero, permisos o piezas compartidas (ADR-0055).
 # Opciones: --desde <ref> (por defecto origin/main).
 #   Si la corrida falló sin detalle, revisa la salida y repite con pruebas.sh --todo.
 # Cada corrida guarda los archivos que fallaron en .pruebas/fallidas.txt (raíz del repo, ignorado por git).
@@ -24,7 +25,7 @@ while (( $# )); do
     --fallidas) MODO=fallidas; shift ;;
     --paquetes) MODO=paquetes; shift ;;
     --todo) MODO=todo; shift ;;
-    -h|--help) sed -n 2,15p $0; exit 0 ;;
+    -h|--help) sed -n 2,16p $0; exit 0 ;;
     *) MODO=relacionadas; ARCHIVOS+=("$1"); shift ;;
   esac
 done
