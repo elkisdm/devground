@@ -513,7 +513,15 @@ Done is proven against the spec, not discovered by a reviewer. Fill the brief's
    then passes alone is a SUSPECT, not flaky: passing alone is what a test with shared state
    does (ADR-0052). Report it with its error, don't re-run the suite for it, and find the
    cause or record an owner before merging; on money/leads/auth it blocks the merge. The full suite
-   (`pruebas.sh --todo`) runs once, before merging to `main`, and only if CI does not.
+   (`pruebas.sh --todo`) is earned by risk, not by habit (ADR-0055): before merging it runs **once**, only if CI does
+   not, and only when the change touches the database, money, permissions/auth, shared pieces, dependencies or
+   build/test config. Text, style or one screen → `pruebas.sh <files>`; one section's logic → `pruebas.sh`. If `main`
+   moved afterwards, run only what the merge affects. Say which row applied and what ran.
+   **Mass construction (ADR-0056)**: while several sessions or agents build on the same machine and nobody asked to
+   publish, each one runs only the new test or the touched file's (`pruebas.sh <file>`), commits its branch and notes what
+   is left to validate. Branches are merged into one and a single validation runs for all of them, at the checkpoint
+   (merging a batch, or before publishing). Never two broad runs at once: check `uptime` and `ps` first. In this mode the
+   closing check reports "built, pending: <what>", never "ready to publish".
 
 5. **Product DoD (ADR-0043)**: if the repo has `docs/definition-of-done.md`, each of its
    rows → its evidence. It adds rows to this check; it never removes one.

@@ -102,7 +102,7 @@ tests green
   → each acceptance criterion / scenario      → the test that proves it
   → each pre-mortem row that is not n/a       → file:line that handles it + its test
   → Consumidores grep re-run on the final diff → new readers: unchanged or scenario
-  → full suite + typecheck + lint green; Tier 2+ invariant tests verified both ways
+  → tests the risk calls for (ADR-0055) + typecheck + lint green; Tier 2+ invariant tests verified both ways
   → anything missing: one line in the brief first, then the code
 ```
 
